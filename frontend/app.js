@@ -54,6 +54,36 @@
     await loadDocuments();
   }
 
+  async function ensureHardhatNetworkInMetaMask() {
+    const targetChainIdHex = "0x" + Number(window.DOC_REGISTRY_CONFIG.chainId).toString(16); // 0x7a69 (31337)
+    const currentChainId = await window.ethereum.request({ method: "eth_chainId" });
+    if (currentChainId.toLowerCase() === targetChainIdHex.toLowerCase()) {
+      return;
+    }
+    try {
+      await window.ethereum.request({
+        method: "wallet_switchEthereumChain",
+        params: [{ chainId: targetChainIdHex }]
+      });
+    } catch (switchErr) {
+      if (switchErr.code === 4902) {
+        await window.ethereum.request({
+          method: "wallet_addEthereumChain",
+          params: [
+            {
+              chainId: targetChainIdHex,
+              chainName: "Hardhat Localhost 8545",
+              rpcUrls: ["http://127.0.0.1:8545"],
+              nativeCurrency: { name: "Hardhat ETH", symbol: "ETH", decimals: 18 }
+            }
+          ]
+        });
+      } else {
+        throw switchErr;
+      }
+    }
+  }
+
   async function connectMetaMask() {
     try {
       if (!window.ethereum) {
@@ -61,9 +91,19 @@
       }
       mode = "metamask";
       el("localAccountSelect").style.display = "none";
+      await window.ethereum.request({ method: "eth_requestAccounts" });
+      await ensureHardhatNetworkInMetaMask();
+
       provider = new ethers.BrowserProvider(window.ethereum);
-      await provider.send("eth_requestAccounts", []);
       signer = await provider.getSigner();
+
+      const code = await provider.getCode(window.DOC_REGISTRY_CONFIG.contractAddress);
+      if (code === "0x") {
+        throw new Error(
+          "Smart contract belum ter-deploy di jaringan aktif. Pastikan 'npx hardhat node' berjalan dan jalankan 'npm.cmd run deploy:local'."
+        );
+      }
+
       contract = new ethers.Contract(
         window.DOC_REGISTRY_CONFIG.contractAddress,
         window.DOC_REGISTRY_CONFIG.abi,
