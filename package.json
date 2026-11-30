@@ -10,7 +10,8 @@
     "node": "hardhat node",
     "deploy:local": "hardhat run scripts/deploy.js --network localhost",
     "deploy:hardhat": "hardhat run scripts/deploy.js --network hardhat",
-    "demo:tx": "hardhat run scripts/demo-interact.js --network localhost"
+    "demo:tx": "hardhat run scripts/demo-interact.js --network localhost",
+    "frontend": "node scripts/serve-frontend.js"
   },
   "devDependencies": {
     "@nomicfoundation/hardhat-toolbox": "^5.0.0",

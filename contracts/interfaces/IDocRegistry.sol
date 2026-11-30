@@ -60,4 +60,9 @@ interface IDocRegistry {
     function getDocument(string calldata docId) external view returns (DocumentRecord memory);
 
     function totalDocuments() external view returns (uint256);
+
+    function getDocIdsPaginated(
+        uint256 offset,
+        uint256 limit
+    ) external view returns (string[] memory);
 }

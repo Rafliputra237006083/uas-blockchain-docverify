@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DocVerify DApp — Pencatatan & Verifikasi Dokumen</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --danger: #dc2626;
+      --ok-bg: #dcfce7;
+      --ok-text: #166534;
+      --err-bg: #fee2e2;
+      --err-text: #991b1b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 980px;
+      margin: 24px auto;
+      padding: 0 16px 40px;
+    }
+    header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    h1 { margin: 0 0 6px; font-size: 1.35rem; }
+    .subtitle { margin: 0 0 14px; color: var(--muted); font-size: 0.92rem; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .card h2 { margin: 0 0 12px; font-size: 1.05rem; }
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin: 10px 0 4px;
+    }
+    input[type="text"], input[type="file"], select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      background: #fff;
+    }
+    button {
+      margin-top: 12px;
+      padding: 9px 14px;
+      border: none;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    button:hover { background: var(--primary-hover); }
+    button.secondary { background: #334155; margin-top: 0; }
+    button.secondary:hover { background: #1e293b; }
+    button.danger { background: var(--danger); }
+    button.danger:hover { background: #b91c1c; }
+    .status-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      word-break: break-all;
+    }
+    .badge-ok { background: var(--ok-bg); color: var(--ok-text); border-color: #86efac; }
+    .badge-err { background: var(--err-bg); color: var(--err-text); border-color: #fca5a5; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.82rem; }
+    .hint { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-top: 10px; }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>DocVerify DApp — Verifikasi Dokumen Berbasis Blockchain</h1>
+      <p class="subtitle">
+        File asli tetap <strong>off-chain</strong> (tidak diunggah); hanya hash SHA-256 & metadata status yang dicatat <strong>on-chain</strong>.
+      </p>
+      <div class="row">
+        <button id="btnConnectMetaMask" class="secondary">Hubungkan MetaMask</button>
+        <button id="btnConnectLocal" class="secondary">Pakai Hardhat Local RPC (Demo Cepat)</button>
+        <select id="localAccountSelect" style="width:auto; display:none;">
+          <option value="0">Akun #0 (Admin & Issuer)</option>
+          <option value="1">Akun #1 (Non-Issuer / Penguji)</option>
+        </select>
+      </div>
+      <div id="connectionInfo" class="status-box mono">
+        Status: Belum terhubung. Pilih MetaMask atau Hardhat Local RPC (http://127.0.0.1:8545).
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- Card 1: Terbitkan Dokumen -->
+      <section class="card">
+        <h2>1. Terbitkan Dokumen (Issuer)</h2>
+        <label for="issueDocId">ID Dokumen</label>
+        <input id="issueDocId" type="text" placeholder="Contoh: CERT-2026-001" />
+
+        <label for="issueTitle">Judul / Jenis Dokumen</label>
+        <input id="issueTitle" type="text" placeholder="Contoh: Sertifikat Kelulusan" />
+
+        <label for="issueHolder">Nama / Inisial Pemilik</label>
+        <input id="issueHolder" type="text" placeholder="Contoh: Budi Santoso" />
+
+        <label for="issueFile">Pilih File Asli (untuk hitung SHA-256)</label>
+        <input id="issueFile" type="file" />
+        <div id="issueHashPreview" class="hint mono">Hash SHA-256: belum dipilih</div>
+
+        <button id="btnIssue">Terbitkan ke Blockchain</button>
+        <div id="issueResult" class="status-box" style="display:none;"></div>
+      </section>
+
+      <!-- Card 2: Verifikasi Dokumen -->
+      <section class="card">
+        <h2>2. Verifikasi Keaslian (Publik)</h2>
+        <label for="verifyDocId">ID Dokumen</label>
+        <input id="verifyDocId" type="text" placeholder="Contoh: CERT-2026-001" />
+
+        <label for="verifyFile">Pilih File yang Akan Dicek</label>
+        <input id="verifyFile" type="file" />
+        <div id="verifyHashPreview" class="hint mono">Hash SHA-256: belum dipilih</div>
+
+        <label for="verifyHashManual">Atau tempel Hash SHA-256 (opsional)</label>
+        <input id="verifyHashManual" type="text" placeholder="0x..." />
+
+        <button id="btnVerify">Verifikasi Sekarang</button>
+        <div id="verifyResult" class="status-box" style="display:none;"></div>
+      </section>
+
+      <!-- Card 3: Cabut Dokumen & Manajemen Issuer -->
+      <section class="card">
+        <h2>3. Cabut Dokumen (Revoke)</h2>
+        <label for="revokeDocId">ID Dokumen</label>
+        <input id="revokeDocId" type="text" placeholder="Contoh: CERT-2026-001" />
+
+        <label for="revokeReason">Alasan Pencabutan</label>
+        <input id="revokeReason" type="text" placeholder="Contoh: Revisi data pemilik" />
+
+        <button id="btnRevoke" class="danger">Cabut Dokumen</button>
+        <div id="revokeResult" class="status-box" style="display:none;"></div>
+
+        <hr style="margin:18px 0; border:none; border-top:1px solid var(--border);" />
+        <h2>Tambah Issuer (Khusus Admin)</h2>
+        <label for="newIssuerAddress">Alamat Wallet Issuer Baru</label>
+        <input id="newIssuerAddress" type="text" placeholder="0x..." />
+        <button id="btnAddIssuer" class="secondary" style="margin-top:10px;">Tambah Issuer</button>
+        <div id="adminResult" class="status-box" style="display:none;"></div>
+      </section>
+    </div>
+
+    <!-- Audit Trail / Event Log -->
+    <section class="card">
+      <div class="row" style="justify-content:space-between;">
+        <h2 style="margin:0;">4. Audit Trail On-Chain (Daftar Dokumen & Event)</h2>
+        <button id="btnRefreshList" class="secondary">Muat Ulang Data</button>
+      </div>
+      <div id="listSummary" class="hint" style="margin-top:8px;">Total dokumen tercatat: -</div>
+      <table>
+        <thead>
+          <tr>
+            <th>Doc ID</th>
+            <th>Judul</th>
+            <th>Pemilik</th>
+            <th>Status</th>
+            <th>Penerbit</th>
+          </tr>
+        </thead>
+        <tbody id="docTableBody">
+          <tr><td colspan="5" style="color:#64748b;">Hubungkan wallet/RPC lalu klik Muat Ulang Data.</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
+  <script src="./contract-config.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
