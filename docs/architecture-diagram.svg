@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="470" viewBox="0 0 980 470">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#334155" />
+    </marker>
+    <style>
+      .title { font: bold 18px system-ui, sans-serif; fill: #0f172a; }
+      .sub { font: 12px system-ui, sans-serif; fill: #475569; }
+      .box-title { font: bold 13px system-ui, sans-serif; fill: #0f172a; }
+      .box-text { font: 11px system-ui, sans-serif; fill: #334155; }
+      .zone { font: bold 12px system-ui, sans-serif; fill: #1d4ed8; }
+    </style>
+  </defs>
+
+  <rect width="980" height="470" fill="#f8fafc" rx="12" />
+  <text x="28" y="34" class="title">Arsitektur DocVerify DApp (On-Chain &amp; Off-Chain)</text>
+  <text x="28" y="54" class="sub">Sistem Pencatatan &amp; Verifikasi Keaslian Dokumen Lintas Pihak — UAS Blockchain</text>
+
+  <!-- Off-Chain Zone -->
+  <rect x="24" y="75" width="430" height="365" rx="12" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5" stroke-dasharray="6 4" />
+  <text x="40" y="98" class="zone">OFF-CHAIN (Perangkat Pengguna &amp; Browser)</text>
+
+  <!-- Actors -->
+  <rect x="44" y="120" width="160" height="90" rx="10" fill="#ffffff" stroke="#64748b" stroke-width="1.5" />
+  <text x="58" y="144" class="box-title">Aktor / Pengguna</text>
+  <text x="58" y="164" class="box-text">• Admin (Kelola Role)</text>
+  <text x="58" y="180" class="box-text">• Issuer (Terbit &amp; Cabut)</text>
+  <text x="58" y="196" class="box-text">• Verifier (Cek Publik)</text>
+
+  <!-- File Off-chain -->
+  <rect x="44" y="250" width="160" height="80" rx="10" fill="#ffffff" stroke="#64748b" stroke-width="1.5" />
+  <text x="58" y="274" class="box-title">Dokumen Asli (PDF)</text>
+  <text x="58" y="294" class="box-text">Disimpan off-chain.</text>
+  <text x="58" y="310" class="box-text">Tidak diunggah ke node.</text>
+
+  <!-- Frontend -->
+  <rect x="245" y="150" width="190" height="145" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="2" />
+  <text x="260" y="176" class="box-title">Frontend Web</text>
+  <text x="260" y="196" class="box-text">index.html + app.js</text>
+  <text x="260" y="216" class="box-text">• Hitung SHA-256 lokal</text>
+  <text x="260" y="234" class="box-text">• Ethers.js v6 client</text>
+  <text x="260" y="252" class="box-text">• Tampilkan audit trail</text>
+  <text x="260" y="270" class="box-text">  &amp; status VALID/REVOKED</text>
+
+  <!-- Wallet / Provider -->
+  <rect x="245" y="330" width="190" height="85" rx="10" fill="#ffffff" stroke="#0284c7" stroke-width="1.5" />
+  <text x="260" y="355" class="box-title">Wallet / Provider</text>
+  <text x="260" y="375" class="box-text">• MetaMask BrowserExt</text>
+  <text x="260" y="393" class="box-text">• atau Local JSON-RPC</text>
+
+  <!-- On-Chain Zone -->
+  <rect x="490" y="75" width="466" height="365" rx="12" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5" />
+  <text x="508" y="98" class="zone" style="fill:#15803d;">ON-CHAIN (Hardhat Local Network — Chain ID 31337)</text>
+
+  <!-- Smart Contract -->
+  <rect x="520" y="130" width="230" height="185" rx="10" fill="#ffffff" stroke="#16a34a" stroke-width="2" />
+  <text x="536" y="155" class="box-title">Smart Contract: DocRegistry</text>
+  <text x="536" y="177" class="box-text">• RoleGuard (Admin &amp; Issuer)</text>
+  <text x="536" y="195" class="box-text">• DocValidation (Input Check)</text>
+  <text x="536" y="213" class="box-text">• issueDocument() + No Overwrite</text>
+  <text x="536" y="231" class="box-text">• revokeDocument() (Owner/Admin)</text>
+  <text x="536" y="249" class="box-text">• verifyDocument() (View / Gratis)</text>
+  <text x="536" y="267" class="box-text">• getDocIdsPaginated() (Anti-DoS)</text>
+  <text x="536" y="292" class="box-text">Events: DocumentIssued / Revoked</text>
+
+  <!-- Ledger State -->
+  <rect x="780" y="145" width="156" height="150" rx="10" fill="#ffffff" stroke="#15803d" stroke-width="1.5" />
+  <text x="794" y="172" class="box-title">Blockchain Ledger</text>
+  <text x="794" y="194" class="box-text">• Block &amp; Timestamp</text>
+  <text x="794" y="212" class="box-text">• bytes32 docHash</text>
+  <text x="794" y="230" class="box-text">• Status VALID/REVOKED</text>
+  <text x="794" y="248" class="box-text">• Alamat Issuer</text>
+  <text x="794" y="266" class="box-text">• Event Audit Log</text>
+
+  <!-- Security Box -->
+  <rect x="520" y="340" width="416" height="75" rx="10" fill="#ffffff" stroke="#475569" stroke-width="1" />
+  <text x="536" y="364" class="box-title">Jaminan Keamanan (Hasil Audit v2)</text>
+  <text x="536" y="384" class="box-text">✓ Anti-overwrite docId   ✓ Kontrol pencabutan per penerbit   ✓ 2-step Admin handover</text>
+  <text x="536" y="401" class="box-text">✓ Zero-hash &amp; empty-input guard   ✓ Pagination anti-DoS   ✓ 17 Unit Test Lulus</text>
+
+  <!-- Arrows -->
+  <line x1="204" y1="165" x2="243" y2="185" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)" />
+  <line x1="204" y1="288" x2="243" y2="255" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)" />
+  <line x1="340" y1="295" x2="340" y2="328" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)" />
+  <line x1="435" y1="370" x2="518" y2="245" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow)" />
+  <line x1="750" y1="220" x2="778" y2="220" stroke="#15803d" stroke-width="1.8" marker-end="url(#arrow)" />
+</svg>
