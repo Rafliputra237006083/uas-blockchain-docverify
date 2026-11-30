@@ -1,0 +1,19 @@
+{
+  "name": "uas-blockchain-docverify",
+  "version": "1.0.0",
+  "description": "Prototipe DApp Pencatatan dan Verifikasi Dokumen Lintas Pihak berbasis Solidity & Hardhat (UAS Blockchain)",
+  "private": true,
+  "scripts": {
+    "compile": "hardhat compile",
+    "test": "hardhat test",
+    "coverage": "hardhat coverage",
+    "node": "hardhat node",
+    "deploy:local": "hardhat run scripts/deploy.js --network localhost",
+    "deploy:hardhat": "hardhat run scripts/deploy.js --network hardhat",
+    "demo:tx": "hardhat run scripts/demo-interact.js --network localhost"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^5.0.0",
+    "hardhat": "^2.22.17"
+  }
+}
