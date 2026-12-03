@@ -7,3 +7,5 @@ typechain-types/
 .env
 *.log
 deployment-output.json
+PAKET_KUMPUL_UAS/
+
